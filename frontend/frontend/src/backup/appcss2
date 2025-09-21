@@ -1,0 +1,23 @@
+/* Add to your existing App.css file */
+.file-input-container {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.file-upload-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.file-upload-button:hover {
+  background-color: #e0e0e0;
+}
+
+#file-upload {
+  display: none; /* Hide the default file input */
+}
