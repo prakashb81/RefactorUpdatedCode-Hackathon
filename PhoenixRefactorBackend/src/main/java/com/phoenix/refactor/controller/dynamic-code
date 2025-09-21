@@ -1,0 +1,44 @@
+package com.phoenix.refactor.controller;
+
+import com.phoenix.refactor.model.RefactorRequest;
+import com.phoenix.refactor.model.RefactorResponse;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/refactor")
+@CrossOrigin(origins = "http://localhost:3000")
+public class RefactorController {
+
+    @PostMapping
+    public RefactorResponse refactorCode(@RequestBody RefactorRequest request) {
+        String legacyCode = request.getLegacyCode();
+        String refactoredCode;
+        String documentation;
+        String testCase;
+
+        if (legacyCode != null && legacyCode.trim().equalsIgnoreCase("MOVE \"Y\" TO VALID-FLAG")) {
+            // Case 1: Handle COBOL MOVE statement
+            System.out.println("Pattern detected: COBOL 'MOVE' statement.");
+            refactoredCode = "boolean isValid = true;";
+            documentation = "This refactors a COBOL 'MOVE' statement to a Java boolean assignment, preserving the original business logic.";
+            testCase = "import org.junit.jupiter.api.Test;\n\nclass MyTest {\n    @Test\n    void testValidFlagConversion() {\n        boolean isValid = false;\n        isValid = true;\n        assert(isValid);\n    }\n}";
+        } else if (legacyCode != null && legacyCode.trim().equalsIgnoreCase("ADD 1 TO COUNTER")) {
+            // Case 2: Handle COBOL ADD statement
+            System.out.println("Pattern detected: COBOL 'ADD' statement.");
+            refactoredCode = "counter++;";
+            documentation = "This refactors a COBOL 'ADD' statement to a more modern and concise Java increment operation.";
+            testCase = "import org.junit.jupiter.api.Test;\n\nclass MyTest {\n    @Test\n    void testCounterIncrement() {\n        int counter = 0;\n        counter++;\n        assert(counter == 1);\n    }\n}";
+        } else {
+            // Handle unknown or unsupported patterns
+            refactoredCode = "// Error: Unsupported legacy code or pattern not found.\n// Supported examples:\n// MOVE \"Y\" TO VALID-FLAG\n// ADD 1 TO COUNTER";
+            documentation = "The provided code snippet could not be analyzed. This tool currently supports the refactoring of specific COBOL patterns for demonstration purposes.";
+            testCase = "// No test case generated as the code pattern was not recognized.";
+        }
+
+        return new RefactorResponse(refactoredCode, documentation, testCase);
+    }
+}

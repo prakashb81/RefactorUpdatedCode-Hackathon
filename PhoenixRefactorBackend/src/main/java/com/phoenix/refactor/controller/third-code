@@ -1,0 +1,79 @@
+package com.phoenix.refactor.controller;
+
+import com.phoenix.refactor.model.RefactorRequest;
+import com.phoenix.refactor.model.RefactorResponse;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@RestController
+@RequestMapping("/api/refactor")
+@CrossOrigin(origins = "http://localhost:3000")
+public class RefactorController {
+
+    @PostMapping
+    public RefactorResponse refactorCode(@RequestBody RefactorRequest request) {
+        String legacyCode = request.getLegacyCode() != null ? request.getLegacyCode().trim() : "";
+        String refactoredCode = "// Error: Unsupported legacy code or pattern not found.";
+        String documentation = "The provided code snippet could not be analyzed. This tool currently supports the refactoring of specific COBOL patterns for demonstration purposes.";
+        String testCase = "// No test case generated as the code pattern was not recognized.";
+
+        // Pattern for string declarations: 05 GREETING-MESSAGE PIC X(30).
+        Pattern stringPattern = Pattern.compile("^\\s*\\d+\\s+([A-Z0-9-]+)\\s+PIC\\s+X\\((\\d+)\\)\\.?$", Pattern.CASE_INSENSITIVE);
+        Matcher stringMatcher = stringPattern.matcher(legacyCode);
+
+        // Pattern for numeric declarations: 05 EMPLOYEE-ID PIC 9(5).
+        Pattern numericPattern = Pattern.compile("^\\s*\\d+\\s+([A-Z0-9-]+)\\s+PIC\\s+9\\((\\d+)\\)\\.?$", Pattern.CASE_INSENSITIVE);
+        Matcher numericMatcher = numericPattern.matcher(legacyCode);
+
+        if (stringMatcher.matches()) {
+            String varName = toCamelCase(stringMatcher.group(1));
+            int length = Integer.parseInt(stringMatcher.group(2));
+            refactoredCode = String.format("String %s = new String(%d);", varName, length);
+            documentation = String.format("Refactored the COBOL string declaration for '%s' to a Java String with a predefined length of %d.", varName, length);
+            testCase = String.format("// A test case would involve checking the length of the string after initialization.");
+        } else if (numericMatcher.matches()) {
+            String varName = toCamelCase(numericMatcher.group(1));
+            int length = Integer.parseInt(numericMatcher.group(2));
+            refactoredCode = String.format("int %s = 0;", varName);
+            documentation = String.format("Refactored the COBOL numeric declaration for '%s' to a Java integer with a default value of 0.", varName);
+            testCase = String.format("import org.junit.jupiter.api.Test;\n\nclass MyTest {\n    @Test\n    void test%sInitialization() {\n        int %s = 0;\n        assert(%s == 0);\n    }\n}", capitalize(varName), varName, varName);
+        } else if (legacyCode.equalsIgnoreCase("MOVE \"Y\" TO VALID-FLAG")) {
+            refactoredCode = "boolean isValid = true;";
+            documentation = "This refactors a COBOL 'MOVE' statement to a Java boolean assignment, preserving the original business logic.";
+            testCase = "import org.junit.jupiter.api.Test;\n\nclass MyTest {\n    @Test\n    void testValidFlagConversion() {\n        boolean isValid = false;\n        isValid = true;\n        assert(isValid);\n    }\n}";
+        } else if (legacyCode.equalsIgnoreCase("ADD 1 TO COUNTER")) {
+            refactoredCode = "counter++;";
+            documentation = "This refactors a COBOL 'ADD' statement to a more modern and concise Java increment operation.";
+            testCase = "import org.junit.jupiter.api.Test;\n\nclass MyTest {\n    @Test\n    void testCounterIncrement() {\n        int counter = 0;\n        counter++;\n        assert(counter == 1);\n    }\n}";
+        } else if (legacyCode.equalsIgnoreCase("DISPLAY \"HELLO WORLD\"")) {
+            refactoredCode = "System.out.println(\"Hello, World!\");";
+            documentation = "This refactors a COBOL 'DISPLAY' statement to a Java print statement, which is the standard way to produce console output.";
+            testCase = "// Test case for print statements often involves mocking System.out. \n// This is a more advanced topic and is not included for this demo.";
+        }
+
+        return new RefactorResponse(refactoredCode, documentation, testCase);
+    }
+
+    private String toCamelCase(String snakeCase) {
+        String[] parts = snakeCase.split("-");
+        StringBuilder camelCaseString = new StringBuilder();
+        camelCaseString.append(parts[0].toLowerCase());
+        for (int i = 1; i < parts.length; i++) {
+            camelCaseString.append(capitalize(parts[i]));
+        }
+        return camelCaseString.toString();
+    }
+
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
+    }
+}
