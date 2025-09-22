@@ -1,5 +1,9 @@
 # PhoenixRefactor: A COBOL to Java Modernization Co-Pilot
 
+Note:
+Gitk hub clone URL: https://github.com/prakashb81/RefactorUpdatedCode-Hackathon.git
+Demo Video Link: https://youtu.be/nNkd9o4fY2A
+
 ## Project Overview
 PhoenixRefactor is an AI-powered tool designed to streamline the modernization of legacy COBOL applications to a modern Java stack. This solution provides a comprehensive platform for developers to intelligently analyze, refactor, and document legacy code, reducing manual effort and accelerating the migration process.
 
