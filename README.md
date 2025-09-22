@@ -13,7 +13,7 @@ PhoenixRefactor is an AI-powered tool designed to streamline the modernization o
 ## Getting Started
 
 ### Prerequisites
-- Java Development Kit (JDK) 11 or higher
+- Java Development Kit (JDK) 8
 - Node.js and npm (or yarn)
 - A Git client
 
@@ -35,3 +35,13 @@ Watch a full walkthrough of the PhoenixRefactor tool in action(let me try video 
 - Support for more complex COBOL control flow, such as `IF-ELSE` and `PERFORM` loops.
 - Integration with CI/CD pipelines for automated modernization.
 - Expansion to other legacy languages like SAP ABAP and Oracle Forms.
+
+### Sample COBOL Code
+For your file upload demo, you can use a simple "Hello, World!" program. Save the following code into a file named `HelloWorld.cob` and use it to test the file upload feature.
+
+```cobol
+IDENTIFICATION DIVISION.
+PROGRAM-ID. HELLO.
+PROCEDURE DIVISION.
+DISPLAY "Hello World!".
+STOP RUN.
